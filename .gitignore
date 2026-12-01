@@ -1,0 +1,25 @@
+# Raw Kaggle CSVs are not committed (see README: "Data")
+data/raw/
+# CSV copy of the order table is too big for git (68 MB); the parquet file is committed
+data/processed/orders_clean_*.csv
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Kaggle credentials, just in case
+kaggle.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Office / Power BI lock and temp files
+~$*
+*.pbix.bak

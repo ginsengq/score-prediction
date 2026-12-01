@@ -1,0 +1,56 @@
+column,group,dtype,n_missing,model_use,description
+order_id,id,object,0,no: id,"Order id (primary key, one row per order)"
+customer_id,id,object,0,no: id,Customer id of this order (one per order in Olist)
+customer_unique_id,id,object,0,no: id,Real customer id; repeats for returning customers
+seller_id,id,object,0,no: id (key for seller_hist_rating),Seller of the most expensive item (main seller)
+main_product_id,id,object,0,no: id,Product id of the most expensive item
+review_id,id,object,0,no: id,Kept review (latest one for the order)
+bad_review,target,int64,0,TARGET,1 if review_score <= 2
+review_score,review,int64,0,no: leakage,Review score 1-5 (the target is derived from it)
+review_creation_date,review,datetime64[ns],0,no: leakage,When the review survey was sent / created
+review_answer_timestamp,review,datetime64[ns],0,no: leakage (cut-off for seller_hist_rating),"When the customer answered, i.e. when the score became known"
+has_comment,review,int64,0,no: leakage,1 if the review has a text message
+order_purchase_timestamp,date,datetime64[ns],0,no: raw date (used for the time split),Purchase time
+order_approved_at,date,datetime64[ns],14,no: raw date,Payment approval time
+order_delivered_carrier_date,date,datetime64[ns],1,no: raw date,Handed to the carrier
+order_delivered_customer_date,date,datetime64[ns],0,no: raw date (reference time for leakage checks),Delivered to the customer
+order_estimated_delivery_date,date,datetime64[ns],0,no: raw date,Delivery date promised at purchase
+shipping_limit_date,date,datetime64[ns],0,no: raw date,Latest date the seller had to hand the items to the carrier (max over items)
+customer_zip_code_prefix,customer,int64,0,no: high cardinality (use lat/lng),First 5 digits of the customer's zip code
+customer_city,customer,object,0,no: high cardinality (use state),Customer city
+customer_state,customer,object,0,feature,Customer state (27 UF codes)
+customer_lat,geo,float64,0,feature,Mean latitude of the customer's zip prefix (state mean if unknown)
+customer_lng,geo,float64,0,feature,Mean longitude of the customer's zip prefix (state mean if unknown)
+n_items,items,int64,0,feature,Number of items in the order
+n_products,items,int64,0,feature,Number of distinct products
+n_sellers,items,int64,0,feature,Number of distinct sellers
+n_categories,items,int64,0,feature,Number of distinct product categories
+price_total,items,float64,0,"feature (raw, for BI / EDA)","Sum of item prices, BRL"
+freight_total,items,float64,0,"feature (raw, for BI / EDA)","Sum of freight values, BRL"
+weight_total_g,items,float64,16,feature,"Total weight of the items, g"
+volume_total_cm3,items,float64,16,feature,"Total package volume of the items, cm3"
+main_category,items,object,0,feature,Category of the most expensive item (English; 'unknown' if missing)
+main_photos_qty,items,float64,1349,feature,Number of photos of the main product
+main_description_len,items,float64,1349,feature,"Description length of the main product, characters"
+main_name_len,items,float64,1349,feature,"Name length of the main product, characters"
+payment_total,payment,float64,0,"feature (raw, for BI / EDA)","Total paid, BRL"
+n_payments,payment,int64,0,feature,Number of payment records (0 = no record)
+n_installments,payment,int64,0,feature,Max number of installments
+payment_type,payment,object,0,feature,Payment type with the largest amount
+uses_voucher,payment,int64,0,feature,1 if at least part was paid with a voucher
+seller_zip_code_prefix,seller,int64,0,no: high cardinality (use lat/lng),Main seller's zip prefix
+seller_city,seller,object,0,no: high cardinality (use state),Main seller's city
+seller_state,seller,object,0,feature,Main seller's state
+seller_lat,geo,float64,0,feature,Mean latitude of the seller's zip prefix
+seller_lng,geo,float64,0,feature,Mean longitude of the seller's zip prefix
+promised_days,duration,float64,0,feature,"Estimated delivery date - purchase, days"
+actual_days,duration,float64,0,feature,"Delivered - purchase, days"
+delay_days,duration,int64,0,feature,"Delivered date - estimated date, whole days (>0 = late)"
+is_late,duration,int64,0,feature,1 if delay_days > 0
+approval_hours,duration,float64,14,feature,"Approved - purchase, hours"
+handling_days,duration,float64,15,feature,"Handed to carrier - approved, days (seller side)"
+transit_days,duration,float64,1,feature,"Delivered - handed to carrier, days (carrier side)"
+seller_late_to_carrier,duration,int64,0,feature,1 if handed to the carrier after shipping_limit_date
+log_price_total,transform,float64,0,feature,log1p(price_total)
+log_freight_total,transform,float64,0,feature,log1p(freight_total)
+log_payment_total,transform,float64,0,feature,log1p(payment_total)
