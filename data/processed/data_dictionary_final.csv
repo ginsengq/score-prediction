@@ -1,0 +1,116 @@
+column,group,dtype,n_missing,model_use,description
+order_id,id,object,0,no: id,"Order id (primary key, one row per order)"
+customer_id,id,object,0,no: id,Customer id of this order (one per order in Olist)
+customer_unique_id,id,object,0,no: id,Real customer id; repeats for returning customers
+seller_id,id,object,0,no: id (key for seller_hist_rating),Seller of the most expensive item (main seller)
+main_product_id,id,object,0,no: id,Product id of the most expensive item
+review_id,id,object,0,no: id,Kept review (latest one for the order)
+bad_review,target,int64,0,TARGET,1 if review_score <= 2
+review_score,review,int64,0,no: leakage,Review score 1-5 (the target is derived from it)
+review_creation_date,review,datetime64[ns],0,no: leakage,When the review survey was sent / created
+review_answer_timestamp,review,datetime64[ns],0,no: leakage (cut-off for seller_hist_rating),"When the customer answered, i.e. when the score became known"
+has_comment,review,int64,0,no: leakage,1 if the review has a text message
+order_purchase_timestamp,date,datetime64[ns],0,no: raw date (used for the time split),Purchase time
+order_approved_at,date,datetime64[ns],14,no: raw date,Payment approval time
+order_delivered_carrier_date,date,datetime64[ns],1,no: raw date,Handed to the carrier
+order_delivered_customer_date,date,datetime64[ns],0,no: raw date (reference time for leakage checks),Delivered to the customer
+order_estimated_delivery_date,date,datetime64[ns],0,no: raw date,Delivery date promised at purchase
+shipping_limit_date,date,datetime64[ns],0,no: raw date,Latest date the seller had to hand the items to the carrier (max over items)
+customer_zip_code_prefix,customer,int64,0,no: high cardinality (use lat/lng),First 5 digits of the customer's zip code
+customer_city,customer,object,0,no: high cardinality (use state),Customer city
+customer_state,customer,object,0,no: use the one-hot columns,Customer state (27 UF codes)
+customer_lat,geo,float64,0,feature,Mean latitude of the customer's zip prefix (state mean if unknown)
+customer_lng,geo,float64,0,feature,Mean longitude of the customer's zip prefix (state mean if unknown)
+n_items,items,int64,0,feature,Number of items in the order
+n_products,items,int64,0,feature,Number of distinct products
+n_sellers,items,int64,0,feature,Number of distinct sellers
+n_categories,items,int64,0,feature,Number of distinct product categories
+price_total,items,float64,0,no: redundant with log_price_total (Spearman 1.00),"Sum of item prices, BRL"
+freight_total,items,float64,0,no: redundant with log_freight_total (Spearman 1.00),"Sum of freight values, BRL"
+weight_total_g,items,float64,16,feature,"Total weight of the items, g"
+volume_total_cm3,items,float64,16,feature,"Total package volume of the items, cm3"
+main_category,items,object,0,no: use the one-hot columns,Category of the most expensive item (English; 'unknown' if missing)
+main_photos_qty,items,float64,1349,feature,Number of photos of the main product
+main_description_len,items,float64,1349,feature,"Description length of the main product, characters"
+main_name_len,items,float64,1349,feature,"Name length of the main product, characters"
+payment_total,payment,float64,0,no: redundant with log_payment_total (Spearman 1.00),"Total paid, BRL"
+n_payments,payment,int64,0,"no: irrelevant: MI 0.055% of target entropy, Spearman 0.001",Number of payment records (0 = no record)
+n_installments,payment,int64,0,feature,Max number of installments
+payment_type,payment,object,0,no: irrelevant: MI 0.010% of target entropy,Payment type with the largest amount
+uses_voucher,payment,int64,0,"no: irrelevant: MI 0.000% of target entropy, Spearman -0.000",1 if at least part was paid with a voucher
+seller_zip_code_prefix,seller,int64,0,no: high cardinality (use lat/lng),Main seller's zip prefix
+seller_city,seller,object,0,no: high cardinality (use state),Main seller's city
+seller_state,seller,object,0,no: use the one-hot columns,Main seller's state
+seller_lat,geo,float64,0,feature,Mean latitude of the seller's zip prefix
+seller_lng,geo,float64,0,feature,Mean longitude of the seller's zip prefix
+promised_days,duration,float64,0,feature,"Estimated delivery date - purchase, days"
+actual_days,duration,float64,0,feature,"Delivered - purchase, days"
+delay_days,duration,int64,0,feature,"Delivered date - estimated date, whole days (>0 = late)"
+is_late,duration,int64,0,feature,1 if delay_days > 0
+approval_hours,duration,float64,14,feature,"Approved - purchase, hours"
+handling_days,duration,float64,15,feature,"Handed to carrier - approved, days (seller side)"
+transit_days,duration,float64,1,feature,"Delivered - handed to carrier, days (carrier side)"
+seller_late_to_carrier,duration,int64,0,feature,1 if handed to the carrier after shipping_limit_date
+log_price_total,transform,float64,0,no: redundant with log_payment_total (Spearman 0.99),log1p(price_total)
+log_freight_total,transform,float64,0,feature,log1p(freight_total)
+log_payment_total,transform,float64,0,feature,log1p(payment_total)
+distance_km,engineered,float64,0,feature,"Haversine distance between the seller's and the customer's zip-prefix centres, km"
+freight_ratio,engineered,float64,0,feature,freight_total / (price_total + freight_total)
+same_state,engineered,int64,0,feature,1 if customer_state == seller_state
+multi_seller,engineered,int64,0,no: redundant with n_sellers (Spearman 1.00),1 if n_sellers > 1
+seller_hist_rating,engineered,float64,0,feature,"Smoothed mean score of the main seller's other reviews answered before this order's delivery (m = 50, prior = running global mean)"
+seller_hist_n,engineered,int64,0,feature,Number of the main seller's other reviews answered before this order's delivery
+customer_state_grp,encoded,object,0,no: use the one-hot columns,customer_state with levels under 1% of train orders merged into 'other'
+seller_state_grp,encoded,object,0,no: use the one-hot columns,seller_state with levels under 1% of train orders merged into 'other'
+main_category_grp,encoded,object,0,no: use the one-hot columns,main_category with levels under 1% of train orders merged into 'other'
+payment_type_grp,encoded,object,0,no: irrelevant: MI 0.010% of target entropy,payment_type with levels under 1% of train orders merged into 'other'
+customer_state_BA,one-hot,int8,0,feature,1 if customer_state_grp == 'BA'
+customer_state_CE,one-hot,int8,0,feature,1 if customer_state_grp == 'CE'
+customer_state_DF,one-hot,int8,0,feature,1 if customer_state_grp == 'DF'
+customer_state_ES,one-hot,int8,0,feature,1 if customer_state_grp == 'ES'
+customer_state_GO,one-hot,int8,0,feature,1 if customer_state_grp == 'GO'
+customer_state_MG,one-hot,int8,0,feature,1 if customer_state_grp == 'MG'
+customer_state_PA,one-hot,int8,0,feature,1 if customer_state_grp == 'PA'
+customer_state_PE,one-hot,int8,0,feature,1 if customer_state_grp == 'PE'
+customer_state_PR,one-hot,int8,0,feature,1 if customer_state_grp == 'PR'
+customer_state_RJ,one-hot,int8,0,feature,1 if customer_state_grp == 'RJ'
+customer_state_RS,one-hot,int8,0,feature,1 if customer_state_grp == 'RS'
+customer_state_SC,one-hot,int8,0,feature,1 if customer_state_grp == 'SC'
+customer_state_SP,one-hot,int8,0,feature,1 if customer_state_grp == 'SP'
+customer_state_other,one-hot,int8,0,feature,1 if customer_state_grp == 'other'
+seller_state_MG,one-hot,int8,0,feature,1 if seller_state_grp == 'MG'
+seller_state_PR,one-hot,int8,0,feature,1 if seller_state_grp == 'PR'
+seller_state_RJ,one-hot,int8,0,feature,1 if seller_state_grp == 'RJ'
+seller_state_RS,one-hot,int8,0,feature,1 if seller_state_grp == 'RS'
+seller_state_SC,one-hot,int8,0,feature,1 if seller_state_grp == 'SC'
+seller_state_SP,one-hot,int8,0,feature,1 if seller_state_grp == 'SP'
+seller_state_other,one-hot,int8,0,feature,1 if seller_state_grp == 'other'
+main_category_auto,one-hot,int8,0,feature,1 if main_category_grp == 'auto'
+main_category_baby,one-hot,int8,0,feature,1 if main_category_grp == 'baby'
+main_category_bed_bath_table,one-hot,int8,0,feature,1 if main_category_grp == 'bed_bath_table'
+main_category_computers_accessories,one-hot,int8,0,feature,1 if main_category_grp == 'computers_accessories'
+main_category_consoles_games,one-hot,int8,0,feature,1 if main_category_grp == 'consoles_games'
+main_category_cool_stuff,one-hot,int8,0,feature,1 if main_category_grp == 'cool_stuff'
+main_category_electronics,one-hot,int8,0,feature,1 if main_category_grp == 'electronics'
+main_category_fashion_bags_accessories,one-hot,int8,0,feature,1 if main_category_grp == 'fashion_bags_accessories'
+main_category_furniture_decor,one-hot,int8,0,feature,1 if main_category_grp == 'furniture_decor'
+main_category_garden_tools,one-hot,int8,0,feature,1 if main_category_grp == 'garden_tools'
+main_category_health_beauty,one-hot,int8,0,feature,1 if main_category_grp == 'health_beauty'
+main_category_housewares,one-hot,int8,0,feature,1 if main_category_grp == 'housewares'
+main_category_luggage_accessories,one-hot,int8,0,feature,1 if main_category_grp == 'luggage_accessories'
+main_category_office_furniture,one-hot,int8,0,feature,1 if main_category_grp == 'office_furniture'
+main_category_other,one-hot,int8,0,feature,1 if main_category_grp == 'other'
+main_category_perfumery,one-hot,int8,0,feature,1 if main_category_grp == 'perfumery'
+main_category_pet_shop,one-hot,int8,0,feature,1 if main_category_grp == 'pet_shop'
+main_category_sports_leisure,one-hot,int8,0,feature,1 if main_category_grp == 'sports_leisure'
+main_category_stationery,one-hot,int8,0,feature,1 if main_category_grp == 'stationery'
+main_category_telephony,one-hot,int8,0,feature,1 if main_category_grp == 'telephony'
+main_category_toys,one-hot,int8,0,feature,1 if main_category_grp == 'toys'
+main_category_unknown,one-hot,int8,0,feature,1 if main_category_grp == 'unknown'
+main_category_watches_gifts,one-hot,int8,0,feature,1 if main_category_grp == 'watches_gifts'
+payment_type_boleto,one-hot,int8,0,no: irrelevant: MI 0.010% of target entropy,1 if payment_type_grp == 'boleto'
+payment_type_credit_card,one-hot,int8,0,no: irrelevant: MI 0.010% of target entropy,1 if payment_type_grp == 'credit_card'
+payment_type_debit_card,one-hot,int8,0,no: irrelevant: MI 0.010% of target entropy,1 if payment_type_grp == 'debit_card'
+payment_type_other,one-hot,int8,0,no: irrelevant: MI 0.010% of target entropy,1 if payment_type_grp == 'other'
+payment_type_voucher,one-hot,int8,0,no: irrelevant: MI 0.010% of target entropy,1 if payment_type_grp == 'voucher'
+split,split,object,0,no: split label,"train / val / test by purchase date (val from 2018-04-15, test from 2018-06-21)"

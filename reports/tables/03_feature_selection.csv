@@ -1,0 +1,41 @@
+feature,kind,mi_%_of_target_entropy,spearman_with_target,status,reason
+delay_days,continuous,17.6105,0.2216,retained,
+is_late,discrete,15.3392,0.4313,retained,
+actual_days,continuous,14.1234,0.2465,retained,
+transit_days,continuous,12.0469,0.2109,retained,
+seller_hist_rating,continuous,3.6143,-0.1284,retained,
+seller_lat,continuous,2.4188,0.0162,retained,
+freight_total,continuous,2.4123,0.111,removed,redundant with log_freight_total (Spearman 1.00)
+seller_lng,continuous,2.3046,-0.0041,retained,
+handling_days,continuous,2.2791,0.0934,retained,
+log_freight_total,continuous,2.2552,0.111,retained,
+log_payment_total,continuous,2.2273,0.063,retained,
+payment_total,continuous,2.1359,0.063,removed,redundant with log_payment_total (Spearman 1.00)
+customer_lat,continuous,2.0995,0.0361,retained,
+volume_total_cm3,continuous,2.0161,0.0345,retained,
+n_items,discrete,1.9631,0.1352,retained,
+price_total,continuous,1.9031,0.0511,removed,redundant with log_price_total (Spearman 1.00)
+customer_lng,continuous,1.8403,0.0582,retained,
+log_price_total,continuous,1.7916,0.0511,removed,redundant with log_payment_total (Spearman 0.99)
+freight_ratio,continuous,1.7217,0.0194,retained,
+main_description_len,continuous,1.3708,-0.0122,retained,
+seller_late_to_carrier,discrete,1.1808,0.1055,retained,
+n_products,discrete,1.1188,0.1081,retained,
+weight_total_g,continuous,1.0392,0.0374,retained,
+n_sellers,discrete,0.9865,0.1067,retained,
+multi_seller,discrete,0.969,0.1067,removed,redundant with n_sellers (Spearman 1.00)
+distance_km,continuous,0.9196,0.0523,retained,
+same_state,discrete,0.4787,-0.0612,retained,
+n_categories,discrete,0.3898,0.0649,retained,
+seller_hist_n,continuous,0.2716,0.0468,retained,
+promised_days,continuous,0.2655,0.0363,retained,
+approval_hours,continuous,0.1957,0.0189,retained,
+n_installments,discrete,0.1952,0.0315,retained,
+main_name_len,continuous,0.1714,0.0106,retained,
+main_photos_qty,discrete,0.1272,-0.0243,retained,
+n_payments,discrete,0.0549,0.0014,removed,"irrelevant: MI 0.055% of target entropy, Spearman 0.001"
+uses_voucher,discrete,0.0,-0.0005,removed,"irrelevant: MI 0.000% of target entropy, Spearman -0.000"
+customer_state,categorical (one-hot),1.1393,,retained,
+main_category,categorical (one-hot),0.5094,,retained,
+seller_state,categorical (one-hot),0.1764,,retained,
+payment_type,categorical (one-hot),0.0103,,removed,irrelevant: MI 0.010% of target entropy
