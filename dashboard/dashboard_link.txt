@@ -1,7 +1,7 @@
-# Power BI Dashboard
+Power BI Dashboard
 
-The interactive dashboard for the Olist Review Prediction project.
+The completed interactive Power BI dashboard for the Olist Review Prediction project can be accessed through the link below.
 
-**Power BI Dashboard (.pbix):**
+**Dashboard (.pbix):**
 
-[Click here to access the dashboard](https://1drv.ms/u/c/7121bc68b1a3a40b/IQAr9eDhVK-NT6_eYRzP2_juAS7oor1ofjagAp1zEEk4Y2E?e=33c5bp)
+[Click here to view and download the Power BI Dashboard](https://1drv.ms/u/c/7121bc68b1a3a40b/IQAr9eDhVK-NT6_eYRzP2_juAS7oor1ofjagAp1zEEk4Y2E?e=33c5bp)
