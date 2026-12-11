@@ -89,7 +89,7 @@ score-prediction/
 ## Team rules
 
 * `random_state = 42` everywhere.
-* Only information known at the moment of delivery goes into the model; see `model_use` in
+* Information known at the moment of delivery goes into the model; see `model_use` in
   `data/processed/data_dictionary_final.csv`.
 * The seller rating uses only reviews known before the current order was delivered.
 * Scalers, clipping fences, SMOTE and hyperparameter search are fitted on the train split only.
