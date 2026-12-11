@@ -1,0 +1,5 @@
+model,fit_rows,pr_auc_in_sample,pr_auc_holdout_same_period,overfit_gap,pr_auc_val,drift_gap
+logreg,53492,0.4862,0.4606,0.0256,0.3345,0.1261
+random_forest,53492,0.566,0.5191,0.0469,0.3711,0.148
+xgboost,53492,0.5355,0.5339,0.0016,0.3717,0.1622
+svm,12000,0.4767,0.4773,-0.0006,0.3222,0.1551

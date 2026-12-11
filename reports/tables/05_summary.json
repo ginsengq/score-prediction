@@ -1,0 +1,82 @@
+{
+  "final_model": "xgboost",
+  "final_model_settings": {
+    "colsample_bytree": 0.9100231466738796,
+    "learning_rate": 0.031489175003225754,
+    "max_depth": 2,
+    "min_child_weight": 1.2822825454807552,
+    "n_estimators": 606,
+    "reg_lambda": 2.7500150363393745,
+    "subsample": 0.8663689426469987
+  },
+  "selection": "best validation PR-AUC within 0.005, then smallest overfitting gap",
+  "test_orders": 14410,
+  "test_bad_reviews": 1376,
+  "test_bad_rate": 0.0955,
+  "test_metrics": {
+    "random_forest": {
+      "pr_auc": 0.3334,
+      "roc_auc": 0.7185,
+      "recall@10%": 0.3641,
+      "precision@10%": 0.3477,
+      "lift@10%": 3.641,
+      "val_pr_auc": 0.3711
+    },
+    "xgboost": {
+      "pr_auc": 0.3268,
+      "roc_auc": 0.7167,
+      "recall@10%": 0.3605,
+      "precision@10%": 0.3442,
+      "lift@10%": 3.6047,
+      "val_pr_auc": 0.3717
+    },
+    "logreg": {
+      "pr_auc": 0.2991,
+      "roc_auc": 0.7046,
+      "recall@10%": 0.3561,
+      "precision@10%": 0.34,
+      "lift@10%": 3.561,
+      "val_pr_auc": 0.3345
+    },
+    "svm": {
+      "pr_auc": 0.2885,
+      "roc_auc": 0.6874,
+      "recall@10%": 0.3503,
+      "precision@10%": 0.3345,
+      "lift@10%": 3.5029,
+      "val_pr_auc": 0.3222
+    },
+    "baseline: delay_days": {
+      "pr_auc": 0.2233,
+      "roc_auc": 0.5721,
+      "recall@10%": 0.2369,
+      "precision@10%": 0.2262,
+      "lift@10%": 2.3692,
+      "val_pr_auc": 0.2517
+    }
+  },
+  "confusion_matrix_top10_test": {
+    "caught": 496,
+    "missed": 880,
+    "false_alarm": 945,
+    "correctly_not_flagged": 12089
+  },
+  "baseline_rule_is_late_test": {
+    "flagged_share": 0.0419,
+    "precision": 0.4553,
+    "recall": 0.1999
+  },
+  "val_score_cutoff_top10": 0.22835,
+  "top_variables_mean_abs_shap": {
+    "actual_days": 0.3215,
+    "delay_days": 0.2816,
+    "n_items": 0.219,
+    "seller_hist_rating": 0.1659,
+    "customer_lng": 0.0567,
+    "n_sellers": 0.0423,
+    "is_late": 0.0415,
+    "seller_lat": 0.041,
+    "handling_days": 0.0386,
+    "log_freight_total": 0.0335
+  }
+}
