@@ -2,6 +2,8 @@
 data/raw/
 # CSV copy of the order table is too big for git (68 MB); the parquet file is committed
 data/processed/orders_clean_*.csv
+# fitted models are re-created by 04_modeling (Random Forest alone is hundreds of MB)
+models/
 
 # Python / Jupyter
 __pycache__/
