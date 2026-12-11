@@ -6,9 +6,9 @@ Data Mining final project, KBTU. Classification: will a delivered order get a 1â
 
 | Participant | Role | Notebooks / deliverables |
 |---|---|---|
-| Participant 1 (lead) | data preparation, models, evaluation | `01`, `04`, `05`, README |
-| Participant 2 | EDA, hypothesis tests, features, error analysis | `02`, `03`, `06`, report |
-| Participant 3 | dataset description, Power BI dashboard, presentation | `dashboard/`, `presentation/` |
+| ginsengq | data preparation, models, evaluation | `01`, `04`, `05`, README |
+| alanmusabek | EDA, hypothesis tests, features, error analysis | `02`, `03`, `06`, report |
+| ameeraayumi486-design | dataset description, Power BI dashboard, presentation | `dashboard/`, `presentation/` |
 
 Names go here before submission.
 
@@ -97,6 +97,3 @@ score-prediction/
 * The test split is opened once, by the lead, at the end of model selection.
 * One notebook, one owner, to avoid git conflicts.
 
-## Team contribution statement
-
-*Filled in before submission.*
