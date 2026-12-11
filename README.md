@@ -60,10 +60,10 @@ Run the notebooks from top to bottom, in this order. Each notebook reads the pre
 | 2 | `notebooks/02_eda_hypotheses.ipynb` | P2 | `orders_clean_v0.parquet` | figures, test results |
 | 3 | `notebooks/03_feature_engineering.ipynb` | P2 | `orders_clean_v0.parquet` | `orders_clean_final.parquet` (with `split` column), `data_dictionary_final.csv` |
 | 4 | `notebooks/04_modeling.ipynb` (~15 min) | P1 | `orders_clean_final.parquet` | tuned models in `models/` (git-ignored), `reports/tables/04_*` |
-| 5 | `notebooks/05_evaluation.ipynb` | P1 | `orders_clean_final.parquet`, models | `predictions_test.csv` |
+| 5 | `notebooks/05_evaluation.ipynb` (~3 min) | P1 | `orders_clean_final.parquet`, models | `predictions_test.csv` (for 06), `predictions_test_dashboard.csv` (for Power BI), `reports/tables/05_*` |
 | 6 | `notebooks/06_error_analysis.ipynb` | P2 | `predictions_test.csv`, `review_texts.csv` | error analysis |
 
-The Power BI dashboard `dashboard/olist_reviews.pbix` reads `data/processed/`.
+The Power BI dashboard `dashboard/olist_reviews.pbix` reads `data/processed/`. Model results for the dashboard and the slides are summarised in [reports/model_results.md](reports/model_results.md).
 
 ## File structure
 

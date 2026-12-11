@@ -8,21 +8,40 @@
 
 ## Final model and its result
 
-The final model is `…`. On the test split (14,410 orders placed from 2018-06-21, 9.6% bad reviews):
+The final model is **XGBoost** (606 trees of depth 2), chosen on validation in `05_evaluation`: it is tied with
+Random Forest on PR-AUC (0.372 against 0.371) and overfits much less. On the test split (14,410 orders placed from
+2018-06-21, 9.5% bad reviews):
 
 | | PR-AUC | ROC-AUC | recall in top 10% | precision in top 10% | lift |
 |---|---|---|---|---|---|
-| baseline "bad if late" | … | … | … | … | … |
-| final model | … | … | … | … | … |
+| baseline: ranking by delay days | 0.223 | 0.572 | 23.7% | 22.6% | 2.4 |
+| rule "bad if late" (flags 4.2% of orders) | – | – | 20.0%\* | 45.5%\* | 4.8\* |
+| **final model: XGBoost** | **0.327** | **0.717** | **36.0%** | **34.4%** | **3.6** |
+| Random Forest (for comparison) | 0.333 | 0.719 | 36.4% | 34.8% | 3.6 |
 
-**By checking the 10% of delivered orders with the highest predicted risk, customer support reaches …% of the
-customers who go on to leave a bad review**; …% of the checked orders are real bad reviews, … times more than
-in a random 10%. Among customers who had not yet written their review at the moment of delivery, the figure
-is …%.
+\* at the 4.2% of orders the rule flags. All models: `reports/tables/05_test_metrics.csv`.
+
+**By checking the 10% of delivered orders with the highest predicted risk, customer support reaches 36.0% of the
+customers who go on to leave a bad review** (496 of 1,376); 34.4% of the checked orders are real bad reviews,
+3.6 times more than in a random 10%, and about half as many again as ranking by delay finds (23.7%).
+Among customers who had not yet written their review at the moment of delivery, the figure is …%.
 
 ## Most important features
 
-*Participant 1: feature importance and SHAP from `05_evaluation`.* …
+*Participant 1: feature importance and SHAP from `05_evaluation`.*
+
+SHAP values of the final model, computed exactly by XGBoost (TreeSHAP) for all test orders, split each prediction
+into one contribution per feature. **Delivery time dominates:** `actual_days` (mean |SHAP| 0.32) and `delay_days`
+(0.28) are the two strongest variables. The effect of delay is a threshold, as in H1: arriving early or on time
+slightly lowers the risk, and from the first day late the contribution jumps, levelling off after a week at about
++2.1 log-odds (the odds of a bad review about 8 times higher). Next come the **number of items** (0.22, several
+items add +0.4 to +1.2 log-odds) and the **seller's past rating** (0.17, almost linear: about +0.8 for sellers rated
+3.5, −0.35 above 4.3). An order from **several sellers** is rare but adds about +1 log-odds. Location, freight and
+package size add small corrections; customer state (0.020) and product category (0.010) are weak. Logistic
+regression agrees on the top features and their direction: `is_late`, `actual_days`, `n_items`, `transit_days`,
+`delay_days` and `n_sellers` raise the risk, `seller_hist_rating` lowers it.
+
+![SHAP summary](../figures/05_shap_summary.png)
 
 ## Successful and incorrect predictions
 
@@ -43,8 +62,9 @@ is …%.
 | **H3** product category | **Yes, but weakly.** | ANOVA F = 22.3, p = 3e-58, η² = 0.004. The 15 largest categories range from 10.9% to 15.8% bad reviews. |
 | **H4** several sellers | **Yes, strongly, for a small group.** | 47.2% bad reviews against 12.3%, 3.8 times more (χ² = 1,352, p = 5e-296), but only 1.3% of orders. Not a delay effect: these orders are almost never late by the dates. Several items from one seller are also riskier (23.6% against 11.3% for one item). |
 
-In the model: … *(one sentence after `05`: do delay, number of sellers, state and category keep their role
-when all features are used together?)*
+In the model: delay (H1) and several sellers (H4) keep their role when all features are used together, as two of
+the strongest effects, while state (H2) and category (H3) add almost nothing once delivery time and seller history
+are known, which supports the finding that their effect goes mostly through delivery.
 
 ## Limitations
 
