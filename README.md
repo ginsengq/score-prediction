@@ -10,7 +10,6 @@ Data Mining final project, KBTU. Classification: will a delivered order get a 1â
 | alanmusabek | EDA, hypothesis tests, features, error analysis | `02`, `03`, `06`, report |
 | ameeraayumi486-design | dataset description, Power BI dashboard, presentation | `dashboard/`, `presentation/` |
 
-Names go here before submission.
 
 ## Problem
 
