@@ -1,0 +1,43 @@
+{
+  "logreg": {
+    "imbalance": "none",
+    "rows_used": 66865,
+    "cv_pr_auc": 0.4845,
+    "params": {
+      "C": 0.00022310108018679258
+    }
+  },
+  "random_forest": {
+    "imbalance": "none",
+    "rows_used": 66865,
+    "cv_pr_auc": 0.5197,
+    "params": {
+      "min_samples_leaf": 50,
+      "max_features": 0.5,
+      "max_depth": 8
+    }
+  },
+  "xgboost": {
+    "imbalance": "none",
+    "rows_used": 66865,
+    "cv_pr_auc": 0.5191,
+    "params": {
+      "colsample_bytree": 0.9100231466738796,
+      "learning_rate": 0.031489175003225754,
+      "max_depth": 2,
+      "min_child_weight": 1.2822825454807552,
+      "n_estimators": 606,
+      "reg_lambda": 2.7500150363393745,
+      "subsample": 0.8663689426469987
+    }
+  },
+  "svm": {
+    "imbalance": "weights",
+    "rows_used": 15000,
+    "cv_pr_auc": 0.4912,
+    "params": {
+      "C": 0.035113563139704075,
+      "gamma": 0.0003549878832196505
+    }
+  }
+}

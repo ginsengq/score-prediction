@@ -58,8 +58,8 @@ Run the notebooks from top to bottom, in this order. Each notebook reads the pre
 |---|---|---|---|---|
 | 1 | `notebooks/01_data_preparation.ipynb` | P1 | `data/raw/*.csv` | `orders_clean_v0.parquet`, `data_dictionary.csv`, `review_texts.csv`, `order_status_summary.csv` |
 | 2 | `notebooks/02_eda_hypotheses.ipynb` | P2 | `orders_clean_v0.parquet` | figures, test results |
-| 3 | `notebooks/03_feature_engineering.ipynb` | P2 | `orders_clean_v0.parquet` | `orders_clean_final.parquet` (with `split` column) |
-| 4 | `notebooks/04_modeling.ipynb` | P1 | `orders_clean_final.parquet` | tuned models |
+| 3 | `notebooks/03_feature_engineering.ipynb` | P2 | `orders_clean_v0.parquet` | `orders_clean_final.parquet` (with `split` column), `data_dictionary_final.csv` |
+| 4 | `notebooks/04_modeling.ipynb` (~15 min) | P1 | `orders_clean_final.parquet` | tuned models in `models/` (git-ignored), `reports/tables/04_*` |
 | 5 | `notebooks/05_evaluation.ipynb` | P1 | `orders_clean_final.parquet`, models | `predictions_test.csv` |
 | 6 | `notebooks/06_error_analysis.ipynb` | P2 | `predictions_test.csv`, `review_texts.csv` | error analysis |
 
@@ -73,11 +73,14 @@ score-prediction/
 │   ├── raw/                  # 9 Kaggle CSVs (git-ignored)
 │   └── processed/            # shared tables passed between notebooks
 ├── notebooks/                # 01–06, one owner per notebook
+├── models/                   # fitted pipelines from 04 (git-ignored, re-created by 04)
 ├── src/
-│   └── preprocessing.py      # IQRClipper and other shared helpers
+│   ├── preprocessing.py      # IQRClipper: IQR clipping fitted on train inside a pipeline
+│   └── metrics.py            # PR-AUC, ROC-AUC, recall / precision / lift in the top 10%
 ├── reports/
 │   ├── sections/             # report sections, one file per section
-│   └── figures/              # figures saved by the notebooks
+│   ├── figures/              # figures saved by the notebooks
+│   └── tables/               # result tables saved by the notebooks
 ├── dashboard/                # Power BI
 ├── presentation/             # slides
 ├── requirements.txt
@@ -88,7 +91,7 @@ score-prediction/
 
 * `random_state = 42` everywhere.
 * Only information known at the moment of delivery goes into the model; see `model_use` in
-  `data/processed/data_dictionary.csv`.
+  `data/processed/data_dictionary_final.csv`.
 * The seller rating uses only reviews known before the current order was delivered.
 * Scalers, clipping fences, SMOTE and hyperparameter search are fitted on the train split only.
 * The test split is opened once, by the lead, at the end of model selection.
